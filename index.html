@@ -308,6 +308,12 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 @keyframes sIn{from{opacity:0;transform:translateY(20px) scaleX(.84) scaleY(.9)}to{opacity:1;transform:none}}
 @keyframes sIc{from{opacity:0;transform:rotate(-35deg) scale(.5)}to{opacity:1;transform:none}}
 /* ===== Поиск: движение в стиле Apple ===== */
+/* В папке дневника поиск остаётся стабильным и без оранжевой подсветки */
+#dfp .search::before,#dfp .search::after{display:none!important}
+#dfp .search:focus-within,#dfp .search.glass:focus-within{background:rgba(255,255,255,.1);box-shadow:none!important;animation:none!important}
+#dfp .search:focus-within svg{transform:none;color:var(--tx)}
+#dfp .srow.sbz .search>svg,#dfp .srow.sbf .search>svg{animation:none!important}
+
 .search>svg,.search>input,.search>.sx{position:relative;z-index:1}
 .search::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;
 background:linear-gradient(108deg,transparent 34%,rgba(255,140,70,.2) 50%,transparent 66%) no-repeat;background-size:260% 100%;background-position:160% 0}
@@ -2042,7 +2048,7 @@ const i=r.querySelector("#q");if(i&&document.activeElement===i){const n=i.value.
 /* нажатие по строке: сами поднимаем её и только потом открываем клавиатуру */
 (()=>{let x=0,y=0;
 const hit=t=>{const l=t.closest&&t.closest("#srow:not(.up) .search");return l&&!t.closest(".sx")?l.querySelector("#q"):null};
-const go=(e,i)=>{e.preventDefault();sbLift(true,()=>i.focus({preventScroll:true}))};
+const go=(e,i)=>{if(i.closest&&i.closest("#dfp")){i.focus({preventScroll:true});return}e.preventDefault();sbLift(true,()=>i.focus({preventScroll:true}))};
 document.addEventListener("touchstart",e=>{const p=e.touches[0];x=p.clientX;y=p.clientY;},{passive:true});
 document.addEventListener("touchend",e=>{const i=hit(e.target),p=e.changedTouches[0];if(i&&e.cancelable&&Math.hypot(p.clientX-x,p.clientY-y)<10)go(e,i)},{passive:false});
 document.addEventListener("mousedown",e=>{const i=hit(e.target);if(i&&e.button===0)go(e,i)})})();
@@ -2067,7 +2073,7 @@ function sbCancel(){SBC=0;sbLift(false);const i=document.getElementById("q"),r=d
 document.addEventListener("focusin",e=>{if(e.target.id==="aiq")document.body.classList.add("kbf")});
 document.addEventListener("focusout",e=>{if(e.target.id==="aiq")setTimeout(()=>{if(document.activeElement!==e.target)document.body.classList.remove("kbf")},250)});
 document.addEventListener("focusout",e=>{if(e.target.id==="q")setTimeout(()=>{const i=document.getElementById("q");if(i&&!i.value.trim()&&document.activeElement!==i&&!SBC)sbLift(false)},220)});
-document.addEventListener("focusin",e=>{if(e.target.id==="q"){const r=document.getElementById("srow");if(r)r.classList.add("sfo");sbLift(true)}});
+document.addEventListener("focusin",e=>{if(e.target.id==="q"){const r=document.getElementById("srow");if(r)r.classList.add("sfo");if(!e.target.closest||!e.target.closest("#dfp"))sbLift(true)}});
 document.addEventListener("focusout",e=>{if(e.target.id==="q")QSK=Date.now()+650;if(e.target.id==="q"&&!SBC){const r=document.getElementById("srow");if(r)r.classList.remove("sfo")}});
 let KEY="";try{KEY=localStorage.getItem("kd_key")||""}catch(e){}
 const API="https://api.themoviedb.org/3",IMG="https://image.tmdb.org/t/p/w500";
@@ -4949,6 +4955,18 @@ window.cfgApply();
 .dock .pill button[data-t="prof"].on .d{animation:tidraw .7s cubic-bezier(.45,0,.15,1) calc(var(--i)*90ms) both,tihop .6s cubic-bezier(.34,1.6,.5,1) calc(.7s + var(--i)*20ms)}
 @keyframes tihop{40%{transform:translateY(-1.8px)}}
 @media (prefers-reduced-motion:reduce){.dock .pill button.on .ti,.dock .pill button.on .d,.dock .pill button.on .needle,.dock .pill button.on .page{animation:none!important}}
+
+/* ===== Исправление поиска внутри папок дневника ===== */
+#dfp #srow .search.glass,#dfp #srow .search.glass:focus-within{
+  background:rgba(255,255,255,.075)!important;
+  background-image:none!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.25)!important;
+  animation:none!important
+}
+#dfp #srow .search::before,#dfp #srow .search::after{display:none!important;opacity:0!important;animation:none!important}
+#dfp #srow .search,#dfp #srow .search>svg{animation:none!important}
+#dfp #srow .search:focus-within svg{transform:none!important}
+#dfp #srow.sbz .search>svg,#dfp #srow.sbf .search>svg{animation:none!important}
 </style>
 <script>
 /* ===== Появление обложек при листании: из размытия, с лёгким приближением. Все ленты ===== */
